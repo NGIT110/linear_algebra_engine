@@ -214,7 +214,7 @@ def determinant(matrix):
 def invert_matrix(matrix):
     '''Returns the inverse of a square Matrix'''
 
-    # Validate the Matrix object BEFORE accessing .data
+    # Validate the Matrix object before accessing .data
     if not isinstance(matrix, Matrix):
         raise InvalidMatrixError("Not a valid matrix, so cannot find inverse")
 
@@ -239,7 +239,7 @@ def invert_matrix(matrix):
             if abs(M[r][i]) > abs(M[pivot_row][i]):
                 pivot_row = r
 
-        # Check if the matrix is singular using your custom exception
+        # Check if the matrix is singular 
         if abs(M[pivot_row][i]) < 1e-12:
             raise SingularMatrixError("Cannot find inverse if matrix has 0 determinant")
 
@@ -264,6 +264,29 @@ def invert_matrix(matrix):
     return Matrix(inverse_data)
 
 
+def transpose(matrix):
+    '''Transposes a matrix'''
+
+    if not isinstance(matrix, Matrix):
+        raise InvalidMatrixError("Not a valid matrix, so cannot transpose")
+
+    A = matrix.data
+    rows = matrix.rows
+    cols = matrix.cols
+    
+    # Swap rows and columns
+    transposed_data = []
+    for j in range(cols):
+        new_row = []
+        for i in range(rows):
+            new_row.append(A[i][j])
+        transposed_data.append(new_row)
+    
+    # Return a new Matrix object
+    return Matrix(transposed_data)
+    
+
+
 if __name__ == "__main__":
     # Iterative tests
     A = Matrix([[1, 2, 5], [2, 3, 1], [1, 4, 2]])
@@ -273,6 +296,7 @@ if __name__ == "__main__":
     print(A.is_square())
     print(determinant(A))
     print(invert_matrix(A))
+    print(transpose(A))
         
 
 
