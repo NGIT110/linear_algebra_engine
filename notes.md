@@ -56,7 +56,7 @@ A method used to calculate the **determinant** of a large square matrix (3 × 3 
 | **Partial** | Down the current column only | $O(n^2)$ | **Standard.** Ideal balance of speed and numerical accuracy. |
 | **Complete** | Entire remaining submatrix | $O(n^3)$ | **Rare.** Too computationally slow for minimal extra accuracy. |
 
-# Matrix Inversion (`notes.md`)
+# Matrix Inversion 
 
 ## 1. Core Concept
 The **inverse** of a square matrix A (written as A⁻¹) is the matrix that cancels A out when multiplied together, leaving the **Identity Matrix (I)**:
@@ -88,6 +88,37 @@ To find A⁻¹ in code for any n × n matrix, we use **Gauss-Jordan Elimination*
 Computers store decimals with tiny rounding errors. Before cleaning up column i, we look down that column and **swap the row with the largest absolute value** into the diagonal pivot spot. This prevents division by zero and keeps floating-point math accurate.
 
 
+# Power Iteration
+
+## 1. Core Concept
+**Power Iteration** is an iterative algorithm that finds a square matrix's single **dominant eigenvalue** (λ_max, the eigenvalue with the largest absolute value) and its corresponding **eigenvector** (v):
+
+\[A \times v = \lambda_{\max} \times v\]
+
+* **Dominant Eigenvalue (λ_max):** The largest stretching factor of the matrix. Every time a vector is multiplied by A, this component grows faster than all others until it completely takes over the vector's direction.
+
+### When Does Power Iteration Converge?
+Power Iteration can **only** reliably find λ_max if the matrix meets two conditions:
+1. **It must be square:** Same number of rows and columns (n × n).
+2. **It must have a single dominant eigenvalue:** There must be one eigenvalue strictly larger in absolute value than all others (|\(\lambda_1\)| > |\(\lambda_2\)|). If the top two eigenvalues tie with opposite signs (like +4 and -4) or are complex numbers (like a pure rotation matrix), the vector will bounce back and forth instead of settling on one answer.
+
+---
+
+## 2. How Power Iteration Works
+To find λ_max and v in code for any n × n matrix, we repeat a **Multiply–Normalize–Measure** loop:
+
+1. **Initialize:** Create a starting n × 1 column vector v (filled with 1 / √n so its starting length is 1) and set previous λ = 0.
+2. **Stretch:** Multiply the matrix by the vector (\(w = A \times v\)) to pull it closer toward the dominant eigenvector.
+3. **Normalize:** Measure the vector's length (\(\|w\| = \sqrt{\sum w_i^2}\)) and divide w by that length (\(v_{\text{next}} = w / \|w\|\)) so its length resets to 1.
+4. **Measure & Check:** Calculate the **Rayleigh Quotient** (\(\lambda = v_{\text{next}}^T \times A \times v_{\text{next}}\)) to extract the current eigenvalue estimate. Repeat until the change in λ drops below your tolerance (EPSILON).
+
+### The 3 Core Operations
+* **Matrix-Vector Product (\(w = A \times v\)):** Rotates and stretches the vector, amplifying the dominant eigenvector direction.
+* **Normalization (\(v_{\text{next}} = w / \|w\|\)):** Locks the vector's length at 1 while keeping its new direction.
+* **Rayleigh Quotient (\(\lambda = v^T \times A \times v\)):** Projects \(A \times v\) back onto the unit vector v to read off the scalar eigenvalue.
+
+### Why Normalize Every Step?
+If |\(\lambda_{\max}\)| > 1, multiplying by A hundreds of times will make the numbers inside your vector explode toward infinity. If |\(\lambda_{\max}\)| < 1, the numbers will shrink down to zero. Dividing by the vector's length on every step keeps the numbers clean, stable, and accurate.
 
 ### Algorithmic optimisation ###
 

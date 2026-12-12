@@ -285,14 +285,52 @@ def transpose(matrix):
     # Return a new Matrix object
     return Matrix(transposed_data)
     
+def power_iteration(matrix, max_iter=500, tol=EPSILON):
+    '''Returns the largest eigenvalue and its respective aigenvector'''
 
+    if not isinstance(matrix, Matrix):
+        raise InvalidMatrixError("Not a valid matrix, so cannot do power iteration")
+
+    if not matrix.is_square():
+        raise DimensionMismatchError("Cannot perform power iteration on non-square matrix")
+
+    n = matrix.rows
+
+    # Start with a n x 1 column vector
+    init_val = 1.0 / math.sqrt(n)
+    v = Matrix([[init_val] for _ in range(n)])
+    eigenvalue = 0.0
+
+    for _ in range(max_iter):
+        # Multiply w = A @ v
+        w = matrix @ v
+
+        # Calculate Euclidean norm ||w||
+        norm = math.sqrt(sum(row[0] ** 2 for row in w.data))
+        if norm < 1e-12:
+            return 0.0, v
+
+        # Normalize using Matrix.__truediv__
+        v_next = w / norm
+
+        # Rayleigh quotient: lambda = (v^T @ A @ v)[0][0]
+        rayleigh_matrix = transpose(v_next) @ (matrix @ v_next)
+        eigenvalue_next = rayleigh_matrix.data[0][0]
+
+        # Checks for convergence using EPSILON
+        if abs(eigenvalue_next - eigenvalue) < tol:
+            return round(eigenvalue_next, 9), v_next
+
+        v = v_next
+        eigenvalue = eigenvalue_next
+
+    return round(eigenvalue, 9), v
 
 if __name__ == "__main__":
     # Iterative tests
     A = Matrix([[1, 2, 5], [2, 3, 1], [1, 4, 2]])
     B = Matrix([[2, 0], [4, 1]])
  
-    #print(B - A)
     print(A.is_square())
     print(determinant(A))
     print(invert_matrix(A))
