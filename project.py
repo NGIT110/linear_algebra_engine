@@ -286,7 +286,7 @@ def transpose(matrix):
     return Matrix(transposed_data)
     
 def power_iteration(matrix, max_iter=500, tol=EPSILON):
-    '''Returns the largest eigenvalue and its respective aigenvector'''
+    '''Returns the largest eigenvalue and its respective eigenvector'''
 
     if not isinstance(matrix, Matrix):
         raise InvalidMatrixError("Not a valid matrix, so cannot do power iteration")
@@ -317,14 +317,86 @@ def power_iteration(matrix, max_iter=500, tol=EPSILON):
         rayleigh_matrix = transpose(v_next) @ (matrix @ v_next)
         eigenvalue_next = rayleigh_matrix.data[0][0]
 
-        # Checks for convergence using EPSILON
-        if abs(eigenvalue_next - eigenvalue) < tol:
+        # Calculate the residual: r = Av - lambda*v
+        Av = matrix @ v_next
+        lambda_v = v_next * eigenvalue_next
+        residual = Av - lambda_v
+
+        # Calculate the Euclidean norm of the residual
+        residual_norm = math.sqrt(
+            sum(row[0] ** 2 for row in residual.data)
+        )
+
+        # Check convergence using the residual norm
+        if residual_norm < tol:
             return round(eigenvalue_next, 9), v_next
 
         v = v_next
         eigenvalue = eigenvalue_next
 
     return round(eigenvalue, 9), v
+
+def pagerank(matrix):
+    '''Simple page rank algorithm'''
+
+    if not isinstance(matrix, Matrix):
+        raise InvalidMatrixError("Not a valid matrix, so cannot compute PageRank")
+    if not matrix.is_square():
+        raise DimensionMismatchError("Cannot compute PageRank on a non-square matrix")
+
+    n = matrix.rows
+    
+    # Create an empty n x n grid filled with 0.0 for the Transition Matrix (M)
+    M_data = []
+    for row in range(n):
+        new_row = []
+        for col in range(n):
+            new_row.append(0.0)
+        M_data.append(new_row)
+    
+    # Fill M_data and fix Dead Ends
+    for col in range(n):
+        col_sum = 0.0
+        for row in range(n):
+            col_sum += matrix.data[row][col]
+            
+        # Calculate the link probabilities for this column
+        for row in range(n):
+            if col_sum == 0:
+                M_data[row][col] = 1.0 / n
+            else:
+                M_data[row][col] = matrix.data[row][col] / col_sum
+
+    # Build the Google Matrix (G) with Damping Factor (d)
+    teleport_prob = (1.0 - d) / n
+    G_data = []
+    for row in range(n):
+        g_row = []
+        for col in range(n):
+            val = (d * M_data[row][col]) + teleport_prob
+            g_row.append(val)
+        G_data.append(g_row)
+        
+    G = Matrix(G_data)
+    
+    # Run your existing Power Iteration function
+    eigenvalue, eigenvector = power_iteration(G, max_iter=max_iter, tol=tol)
+    
+    # Extract raw scores and calculate their sum
+    raw_scores = []
+    total = 0.0
+    for row in eigenvector.data:
+        score = row[0]
+        raw_scores.append(score)
+        total += score
+        
+    # Normalize the scores so they add up to 1.0
+    final_ranks = []
+    for score in raw_scores:
+        normalized_score = round(score / total, 4)
+        final_ranks.append(normalized_score)
+        
+    return final_ranks
 
 if __name__ == "__main__":
     # Iterative tests
