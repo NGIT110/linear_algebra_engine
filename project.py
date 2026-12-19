@@ -336,7 +336,7 @@ def power_iteration(matrix, max_iter=500, tol=EPSILON):
 
     return round(eigenvalue, 9), v
 
-def pagerank(matrix):
+def pagerank(matrix, d=0.85, max_iter=500, tol=EPSILON,):
     '''Simple page rank algorithm'''
 
     if not isinstance(matrix, Matrix):
